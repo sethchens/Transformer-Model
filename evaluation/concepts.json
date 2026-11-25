@@ -1,0 +1,58 @@
+{
+  "perplexity": {
+    "name": "Perplexity",
+    "summary": "Roughly how many tokens the model is choosing between at each step. Lower is better; 1 would be perfect, and random guessing over the 50,257-token vocabulary would be 50,257.",
+    "latex": "\\mathrm{PPL} = \\exp\\!\\Big(-\\frac{1}{N}\\sum_{n=1}^{N} \\log p(x_n \\mid x_{<n})\\Big)",
+    "symbols": "The exponent is the average cross-entropy loss per token. Only comparable between runs that use the same tokenizer.",
+    "source": "UDL §5.7 (cross-entropy)",
+    "url": "https://udlbook.github.io/udlbook/"
+  },
+  "norm": {
+    "name": "RMSNorm",
+    "summary": "Rescales each token's features by their root-mean-square so they stay a stable size. Unlike LayerNorm it skips subtracting the mean and has no bias, so it does less work and has fewer parameters.",
+    "latex": "y_d = g_d \\cdot \\frac{h_d}{\\mathrm{RMS}(h)}, \\qquad \\mathrm{RMS}(h) = \\sqrt{\\frac{1}{C}\\sum_{d=1}^{C} h_d^2 + \\varepsilon}",
+    "symbols": "h = one token's features, C = 384, g = learned gain (one per feature), ε = 10⁻⁶.",
+    "source": "Zhang & Sennrich 2019",
+    "url": "https://arxiv.org/abs/1910.07467"
+  },
+  "lr": {
+    "name": "Learning rate",
+    "summary": "How big a step the optimizer takes each update. The baseline uses 3e-4. At 1e-3 the post-LN model takes a few oversized early steps and stalls, unless warmup or clipping keeps those steps in check.",
+    "latex": "\\phi \\leftarrow \\phi - \\alpha \\cdot \\frac{\\hat m}{\\sqrt{\\hat v} + \\epsilon}",
+    "symbols": "α = learning rate, m̂ and v̂ = Adam's running averages of the gradient and its square.",
+    "source": "UDL §6.4 (Adam)",
+    "url": "https://udlbook.github.io/udlbook/"
+  },
+  "warmup": {
+    "name": "LR warmup",
+    "summary": "Starts with a tiny learning rate and ramps it up over the first steps, while gradients are noisy and Adam's step sizes are still built from very few batches.",
+    "latex": "\\alpha_t = \\alpha \\cdot \\min\\!\\Big(1, \\frac{t+1}{T_w}\\Big)",
+    "symbols": "t = step, T_w = warmup length (200), α = full learning rate.",
+    "source": "Xiong et al. 2020",
+    "url": "https://arxiv.org/abs/2002.04745"
+  },
+  "clip": {
+    "name": "Gradient clipping",
+    "summary": "Caps the length of the whole gradient vector, keeping its direction, so one huge gradient can't knock the weights into a bad region.",
+    "latex": "\\mathbf{g} \\leftarrow \\mathbf{g} \\cdot \\min\\!\\Big(1, \\frac{c}{\\lVert \\mathbf{g} \\rVert}\\Big)",
+    "symbols": "g = all gradients as one vector, ‖g‖ = its length, c = cap (1.0).",
+    "source": "Pascanu et al. 2013",
+    "url": "https://arxiv.org/abs/1211.5063"
+  },
+  "attention": {
+    "name": "Grouped-query attention",
+    "summary": "Every query head keeps its own Q, but neighbouring heads share one K and V. Fewer keys and values to store means a smaller KV cache during generation, usually at a small cost in quality.",
+    "latex": "\\mathrm{head}_i = \\mathrm{softmax}\\!\\Big(\\frac{Q_i K_{g(i)}^{T}}{\\sqrt{d}}\\Big) V_{g(i)}, \\qquad g(i) = \\Big\\lfloor \\frac{i \\cdot n_{kv}}{n_{head}} \\Big\\rfloor",
+    "symbols": "n_head = 6 query heads, n_kv = shared K/V heads, d = 64 per head. n_kv = n_head is plain multi-head attention; n_kv = 1 is MQA.",
+    "source": "Ainslie et al. 2023",
+    "url": "https://arxiv.org/abs/2305.13245"
+  },
+  "pos": {
+    "name": "RoPE",
+    "summary": "Instead of adding a learned position vector, rotates each query and key pair by pair by an angle proportional to its position. The dot product then depends only on how far apart two tokens are.",
+    "latex": "(\\mathbf{R}_m \\mathbf{q})^{T}(\\mathbf{R}_n \\mathbf{k}) = \\mathbf{q}^{T}\\mathbf{R}_{n-m}\\,\\mathbf{k}, \\qquad \\theta_i = 10000^{-2i/d}",
+    "symbols": "m, n = positions of the query and key, R = rotation of each pair i by position × θᵢ, d = 64.",
+    "source": "Su et al. 2021 (RoFormer)",
+    "url": "https://arxiv.org/abs/2104.09864"
+  }
+}

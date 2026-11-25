@@ -50,6 +50,13 @@ def test_float_noise_from_pandas_still_counts_as_baseline_lr():
     assert method_label(rec(train={"learning_rate": 0.00030000000000000003})) == "Baseline"
 
 
+def test_gqa_and_mqa_labels():
+    assert method_label(rec({"n_kv_head": 2}, {"learning_rate": 3e-4})) == "GQA 2 kv heads"
+    assert method_label(rec({"n_kv_head": 1}, {"learning_rate": 3e-4})) == "MQA"
+    # n_kv_head equal to n_head (6) is just multi-head attention
+    assert method_label(rec({"n_kv_head": 6}, {"learning_rate": 3e-4})) == "Baseline"
+
+
 # ---------- the real results file ----------
 
 def test_every_record_in_results_gets_a_label():

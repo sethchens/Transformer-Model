@@ -1,0 +1,63 @@
+[
+  {
+    "id": "E1",
+    "title": "RMSNorm",
+    "week": "Week 9",
+    "question": "Does dropping LayerNorm's re-centering keep quality and make training faster?",
+    "recipes": [
+      "Baseline",
+      "RMSNorm"
+    ],
+    "concepts": [
+      "norm"
+    ],
+    "verdict": "Same quality with 4,608 fewer parameters. No speedup: this RMSNorm is several separate GPU operations, while PyTorch's LayerNorm is one fused kernel."
+  },
+  {
+    "id": "E2",
+    "title": "Stability at a higher learning rate",
+    "week": "Week 9",
+    "question": "The post-LN model stalls at lr 1e-3. Do LR warmup and gradient clipping fix it, and which one matters?",
+    "recipes": [
+      "Baseline",
+      "lr 1e-3",
+      "lr 1e-3 + warmup 200",
+      "lr 1e-3 + clip 1.0",
+      "lr 1e-3 + warmup 200 + clip 1.0"
+    ],
+    "concepts": [
+      "lr",
+      "warmup",
+      "clip"
+    ],
+    "verdict": "The stall reproduced exactly on current code. Warmup alone, clipping alone, or both fix it, and every fixed run is about 11% better than the baseline. Each one limits oversized early updates."
+  },
+  {
+    "id": "E3",
+    "title": "Grouped-query attention",
+    "week": "Week 10",
+    "question": "Can sharing keys and values across query heads keep quality while shrinking what generation has to store?",
+    "recipes": [
+      "Baseline",
+      "GQA 2 kv heads"
+    ],
+    "concepts": [
+      "attention"
+    ],
+    "verdict": "1.18M fewer parameters and a KV cache 3 times smaller in principle (151 MB to 50 MB at 256 tokens and batch 32), at a cost of about 4% perplexity. Memory and speed are unchanged because the code has no KV cache yet."
+  },
+  {
+    "id": "E4",
+    "title": "Rotary position embedding",
+    "week": "Week 10",
+    "question": "Does rotating queries and keys by position work as well as a learned position table, with no position parameters?",
+    "recipes": [
+      "Baseline",
+      "RoPE"
+    ],
+    "concepts": [
+      "pos"
+    ],
+    "verdict": "Perplexity 6.09 vs 6.82 for the learned table, about 11% better, with 98,304 fewer parameters (no position table). Speed and memory are about the same (tokens/s -2%, within run-to-run noise). One run so far."
+  }
+]

@@ -6,6 +6,19 @@ import torch.nn.functional as F
 from dataclasses import dataclass
 from gpt.config import GptConfig
 
+def check_even_division(n_head, n_kv):
+    if n_head % n_kv != 0:
+        raise ValueError("n_head should be divided evenly by n_kv")
+
+def apply_rope(x, cos, sin):
+    a = x[..., 0::2] # ... means keep every dim before the last as is
+    b = x[..., 1::2] # shape (B, n_head, T, hs/2)
+    a_prime = a * cos - b * sin
+    b_prime = a * sin + b * cos
+    ab_stacked = torch.stack((a_prime, b_prime), dim=-1) # stack a and b along last col, returns (B, n_head, T, hs/2, 2)
+    return torch.flatten(ab_stacked, start_dim=-2)           # along the last two dims so it goes a_0, b_0, a_1, b_1...a_hs/2-1, b_hs/2-1
+    
+
 class Head(nn.Module):
     def __init__(self, config: GptConfig, hs: int):
         super().__init__()
@@ -32,21 +45,39 @@ class Head(nn.Module):
 class MultiHead(nn.Module): # the fused version
     def __init__(self, config: GptConfig):
         super().__init__()
-
-        assert config.n_embd % config.n_head == 0, f"embedding length is not a multiple of number of head."
-        self.n_head = config.n_head
         self.last_weights = None # for test retrieval
+        assert config.n_embd % config.n_head == 0, f"embedding length is not a multiple of number of head."
+        self.n_kv = config.n_head if config.n_kv_head == None else config.n_kv_head # when n_kv not specified, it's n_head which is essentially saying the same thing
+        check_even_division(config.n_head, self.n_kv)
+        self.hpg = config.n_head // self.n_kv # hpg = head per group
+        self.n_head = config.n_head
         self.hs = config.n_embd // config.n_head
-        self.qkv = nn.Linear(config.n_embd, 3 * config.n_embd) # q, k, v stacked vertically
+        self.qkv = nn.Linear(config.n_embd, config.n_embd + 2 * self.n_kv * self.hs) # q, k, v stacked vertically
         self.proj = nn.Linear(config.n_embd, config.n_embd)    # the project weights that makes each head able to contribute to each output term
         self.register_buffer('tril', torch.tril(torch.ones(config.block_size, config.block_size)))
+        self.rope = config.pos == "rope"
+        if config.pos == "rope":
+            assert self.hs % 2 == 0, f"the feature dim should be even."
+            two_i = torch.arange(0, self.hs, 2).float() # torch.arange gives a 1d tensor
+            theta = 10000 ** (-two_i / self.hs)         # shape (hs/2,) = (32,)
+            m = torch.arange(0, config.block_size, 1).float()
+            angles = torch.outer(m, theta) # torch.outer lays out a matrix[m, i] = a[m] . b[i]
+            self.register_buffer("cos", angles.cos(), persistent=False)
+            self.register_buffer("sin", angles.sin(), persistent=False)
+
+
 
     def forward(self, x):
         B, T, C = x.shape
-        q, k, v = self.qkv(x).split(C, dim=-1)
-        q = q.view(B, T, self.n_head, self.hs).transpose(-3, -2)
-        k = k.view(B, T, self.n_head, self.hs).transpose(-3, -2)
-        v = v.view(B, T, self.n_head, self.hs).transpose(-3, -2)
+        q, k, v = self.qkv(x).split([C, self.hs * self.n_kv, self.hs * self.n_kv], dim=-1)
+        q = q.view(B, T, self.n_head, self.hs).transpose(-3, -2) # turns the wide tensor into seperate heads
+        k = k.view(B, T, self.n_kv, self.hs).transpose(-3, -2)
+        if self.rope:
+            q = apply_rope(q, self.cos[:T], self.sin[:T]) # at training it might not show but
+            k = apply_rope(k, self.cos[:T], self.sin[:T]) # during inference T is variable
+        k = torch.repeat_interleave(k, self.hpg, dim=1) # expand n_kv so it has the same number as n_head which amkes it possible to compute the dot prod
+        v = v.view(B, T, self.n_kv, self.hs).transpose(-3, -2)
+        v = torch.repeat_interleave(v, self.hpg, dim=1)
 
         scores = q @ k.transpose(-2, -1) / math.sqrt(self.hs) # q @ k is a dot product which has hs terms
         scores = scores.masked_fill(self.tril[:T, :T] == 0, float('-inf')) # mask off the future attention scores
@@ -126,20 +157,28 @@ class RMSNorm(nn.Module):
 class Gpt(nn.Module):
     def __init__(self, config: GptConfig):
         super().__init__()
+        if config.pos not in ("learned", "rope"):
+            raise ValueError(f'GptConfig.pos should be "learned" or "rope" but got {config.pos!r}')
+        
         blocks = [Block(config) for _ in range(config.n_layer)]
         self.blocks = nn.Sequential(*blocks) # '*' unpacks the variable and pass each element as arg
         self.t_embd_table = nn.Embedding(config.vocab_size, config.n_embd)
-        self.p_embd_table = nn.Embedding(config.block_size, config.n_embd) # the returned embedding is the learned representaiton of token position
+        if config.pos == "learned":
+            self.p_embd_table = nn.Embedding(config.block_size, config.n_embd) # the returned embedding is the learned representaiton of token position
+        else:
+            self.p_embd_table = None
         self.lm_head = nn.Linear(config.n_embd, config.vocab_size) # for each vocab in v table it assigns a score
         self._config = config
 
     def forward(self, token_ids: torch.Tensor, target = None):
         device = token_ids.device
         B, T = token_ids.shape
-        p_ids = torch.arange(T).to(device) # we get a list of 0...T-1
-        p_embd = self.p_embd_table(p_ids)  # and then use it to get the learned embd representation of each position
         t_embd = self.t_embd_table(token_ids)
-        x = t_embd + p_embd
+        x = t_embd
+        if self._config.pos != "rope":
+            p_ids = torch.arange(T).to(device) # we get a list of 0...T-1
+            p_embd = self.p_embd_table(p_ids)  # and then use it to get the learned embd representation of each position
+            x = x + p_embd
         x = self.blocks(x)       # (B, T, C)
         logits = self.lm_head(x) # (B, T, vocab_size)
 

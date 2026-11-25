@@ -24,4 +24,6 @@ class GptConfig:
     n_embd: int = 32
     n_layer: int = 3
     n_head: int = 4
+    n_kv_head: int | None = None
+    pos: str = "learned"   # learned or rope
     norm: str = "layernorm"    
