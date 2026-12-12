@@ -14,7 +14,7 @@ from gpt.tok import get_tokenizer
 os.makedirs("checkpoints", exist_ok=True)
 torch.manual_seed(1123)
 device = torch.device('cuda') if torch.cuda.is_available() else torch.device('cpu')
-tcfg = TrainConfig(run_name="baseline_rope", learning_rate=3e-4)
+tcfg = TrainConfig(run_name="baseline", learning_rate=3e-4)
 ckpt_path = f"checkpoints/{tcfg.run_name}.pt"
 
 # ------------------ BASELINE ------------------
@@ -25,7 +25,7 @@ train, val = data[:n], data[n:]
 
 # model and config
 tok = get_tokenizer()
-cfg = GptConfig(vocab_size=tok.n_vocab, block_size=256, n_embd=384, n_layer=6, n_head=6, norm="layernorm", pos="rope")
+cfg = GptConfig(vocab_size=tok.n_vocab, block_size=256, n_embd=384, n_layer=6, n_head=6, norm="layernorm", pos="learned")
 model = Gpt(cfg).to(device)
 _, total = count_parameter(model)
 print(f"params: {total:,}")

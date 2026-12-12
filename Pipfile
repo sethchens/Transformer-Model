@@ -1,0 +1,15 @@
+# Used only by Streamlit Community Cloud to run dashboard.py.
+# It takes priority over requirements.txt there, so the cloud app skips the
+# CUDA build of torch. For local training, keep using requirements.txt.
+[[source]]
+url = "https://pypi.org/simple"
+verify_ssl = true
+name = "pypi"
+
+[packages]
+streamlit = "*"
+pandas = "*"
+altair = "*"
+
+[requires]
+python_version = "3.12"

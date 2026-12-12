@@ -1,0 +1,41 @@
+params: 49,392,721
+step 0: train 11.0085, val 11.0074
+step 500: train 3.2720, val 3.2593
+step 1000: train 2.7382, val 2.7641
+step 1500: train 2.5124, val 2.4701
+step 2000: train 2.3512, val 2.3302
+step 2500: train 2.2428, val 2.2409
+step 3000: train 2.1387, val 2.1438
+step 3500: train 2.0798, val 2.0663
+step 4000: train 2.0099, val 1.9988
+step 4500: train 1.9619, val 1.9720
+step 4999: train 1.9085, val 1.9001
+training time: 17.0 min
+checkpoint: checkpoints/baseline.pt
+temp=0.8, top_k=50, max_new_tok=200, n_stories=5
+==================================================
+--- Story 1 (200 new tokens) ---
+<|endoftext|>Once upon a time, there was a young boy named Tom. Tom had a big red bag. He loved his toys very much. One day, he wanted to build a tower with his toys.
+Tom started to build the tower with his toy. He was very happy. He built a big tower to make the tower taller to the tower. He was very proud of himself.
+As the tower rolled down the church, Tom saw his friend, Sam. Sam was not happy. He liked to play with Tom too. Tom had an idea. He used his toy to make the tower taller. Tom was happy to have a friend.
+Tom played with the blocks and the tower. He was not bored anymore. He knew that he would always build a tower with his toys and his toys. And from that day on, Tom always made his tower with all his toys, even more fun things.<|endoftext|>One day, a boy named Tim went to the store with his mom. They wanted
+--- Story 2 (200 new tokens) ---
+<|endoftext|>Once upon a time, there was a little girl named Amy. She loved to play outside. She would pretend in the morning with her toys. 
+One day, Amy was playing with her toys when she was not looking. She saw a big tree with a sour smell. She knew that her toys would not belong to her. She wanted her toys to make a mess.
+Amy and her mom had an idea. They put a bandage on the tree. They were going to find a way to fix the broken tree. Amy was excited to make her room clean. She put all the pieces on the tree and looked with the bad clothes. 
+But Amy didn't find the broken toys in her room. She was sad and cried. Her mom heard the noise and came to see what happened. The broken toys were gone. Amy couldn't help her mom. She smiled and said, "We can build the house together again!"<|endoftext|>Once upon a time, in a small house
+--- Story 3 (200 new tokens) ---
+<|endoftext|>Tim and his dog, Spot, were playing in the yard when it was time to go home. Tim wanted to get his collar back. He went to his toy house and picked up the toy. Spot was very happy, and he started to play with the toy!
+As Tim played, he saw a big green plant near the lake. He wanted to pick it up and keep it safe. Tim was a very persistent boy because he felt stupid because he didn't mean to drop it. He thought he had been nicer and did not listen to his mom.
+The next day, Tim went to the lake with Spot. He saw the big, green plant and had a bad dream. Tim was sad, but his mom said it was okay. The moral of the story is to always be kind and ask for help when we need it.<|endoftext|>Once upon a time, there was a little girl named Mia. She lived in a small house with her mom. Mia had a big yard with
+--- Story 4 (200 new tokens) ---
+<|endoftext|>Once upon a time there was a cheerful princess. She loved to explore and she was very enthusiastic - she wanted to spend time exploring. 
+As she was playing, she decided to climb a tree when something strange happened. She was able to run and play in the tree. She was so excited to be so fast that she couldn't get to the top of the tree. 
+So she decided to be careful when she went around the tree. She was so proud of herself for finding her way home. 
+The end.<|endoftext|>Once upon a time, there was a little girl named Lily. Lily was a very enthusiastic girl. She was always very polite to all her friends when she did yoga. One day, she found a piece of piece. She was very happy to see what was inside.
+Lily picked up the piece and put it back in her bag. She looked at the piece and saw that it was not good. It was a small, red pepper. Lily
+--- Story 5 (200 new tokens) ---
+<|endoftext|>One day, a little boy named Tom went for a walk. He saw a big tree with a branch. He wanted to climb it because it was very tall and strong. So, he went to the branch and climbed the tree.
+As Tom climbed the tree, he saw a little bird. The bird was holding the branch for Tom. Tom was happy to see the bird. He sat down on the branch and started to talk. "Hello, little bird! Do you want to play with me?" he asked.
+"Yes, please!" Tom said. The bird looked at Tom and said, "You can have some of the branch, but it still too high!" Tom smiled and said, "Yes, I think Tom must share."
+Tom and the bird played all day. They ran and laughed. The bird was very happy that Tom gave Tom the branch. Tom was happy too. They both knew that they could play together on the branch and make them too big.<|endoftext|>
