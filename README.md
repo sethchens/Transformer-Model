@@ -2,6 +2,10 @@
 
 My senior project at BYU-Idaho (CSE 499). I built a small GPT-style transformer from scratch in PyTorch to really understand how self-attention works, and trained it on [TinyStories](https://huggingface.co/datasets/roneneldan/TinyStories) to write short kids' stories. Then I added newer parts one at a time (RMSNorm, warmup and clipping, grouped-query attention, RoPE) and measured each one against the same baseline.
 
+**Demo video:** https://youtu.be/kSa3PtyXFao
+
+**Live dashboard:** https://seth-transformer-from-scratch.streamlit.app
+
 ## What's in here
 
 - `gpt/` has the model itself (attention, feed-forward blocks, LayerNorm or RMSNorm, grouped-query attention, learned or rotary position embeddings), plus the config, batching, tokenizer, and text generation
@@ -37,7 +41,7 @@ The baseline reproduces exactly: four runs with the same seed (Oct 27 to Dec 12)
 
 ## Dashboard
 
-`streamlit run dashboard.py` opens the results page:
+The dashboard is live at https://seth-transformer-from-scratch.streamlit.app, or run `streamlit run dashboard.py` locally:
 
 - **Findings so far**: one card per experiment with its best result against the baseline
 - **Recipes**: every run as a table, with filters by method, a perplexity chart, and loss curves
